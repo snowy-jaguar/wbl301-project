@@ -42,3 +42,19 @@ def test_parse_device_lines_skips_hardware_and_location_noise():
     text = "UK\n9x Dell, 1x Lenovo\n3x Windows 11 Pro"
     entries = extraction.parse_device_lines(text, "desktop")
     assert [e["os_description"] for e in entries] == ["Windows 11 Pro"]
+
+
+def test_parse_network_lines():
+    text = "Office LAN at Plymouth for staff\nGuest Wi-Fi"
+    assert extraction.parse_network_lines(text) == [
+        {"network_name": "Office LAN", "location": "Plymouth"},
+        {"network_name": "Guest Wi-Fi", "location": ""},
+    ]
+
+
+def test_parse_cloud_service_lines():
+    names = [
+        s["service_name"]
+        for s in extraction.parse_cloud_service_lines("Microsoft 365, Xero\nSlack")
+    ]
+    assert names == ["Microsoft 365", "Xero", "Slack"]
