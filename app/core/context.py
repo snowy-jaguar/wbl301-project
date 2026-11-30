@@ -18,3 +18,7 @@ class AppContext:
     @property
     def debug(self) -> bool:
         return self.environment == "development"
+
+    @property
+    def log_level(self) -> str:
+        return os.environ.get("LOG_LEVEL", "DEBUG" if self.debug else "INFO").upper()
