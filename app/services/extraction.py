@@ -152,3 +152,40 @@ def parse_cloud_service_lines(text: str) -> list[dict]:
         for item in re.split(r"[\r\n,]+", text)
         if item.strip()
     ]
+
+
+# ── Structured output ──────────────────────────────────────────────────────
+
+# Question IDs that build_extraction maps to structured fields
+MAPPED_QUESTION_IDS = frozenset(
+    {"A1.1", "A2.2", "A2.4", "A2.5", "A2.6", "A2.7", "A2.9", "A6.2.2"}
+)
+
+
+def build_extraction(answers: dict[str, str], report_date: str | None) -> dict:
+    """Map raw question IDs to structured assessment fields."""
+    out: dict = {}
+
+    if report_date:
+        out["ce1_date"] = report_date
+    if "A1.1" in answers:
+        out["company_name"] = answers["A1.1"]
+    if "A2.2" in answers:
+        text = answers["A2.2"]
+        out["scope_description"] = text
+        if m := re.search(r"excluding\s+(.+)", text, re.IGNORECASE):
+            out["excluded_items"] = m.group(1).rstrip(".")
+    if "A2.4" in answers:
+        out["device_scope"] = parse_device_lines(answers["A2.4"], "desktop")
+    if "A2.5" in answers:
+        out["server_scope"] = parse_device_lines(answers["A2.5"], "server")
+    if "A2.6" in answers:
+        out["mobile_scope"] = parse_device_lines(answers["A2.6"], "mobile")
+    if "A2.7" in answers:
+        out["networks"] = parse_network_lines(answers["A2.7"])
+    if "A2.9" in answers:
+        out["cloud_services"] = parse_cloud_service_lines(answers["A2.9"])
+    if "A6.2.2" in answers:
+        out["malware_method"] = answers["A6.2.2"]
+
+    return out
