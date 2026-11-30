@@ -143,3 +143,12 @@ def parse_network_lines(text: str) -> list[dict]:
         else:
             entries.append({"network_name": line, "location": ""})
     return entries
+
+
+def parse_cloud_service_lines(text: str) -> list[dict]:
+    """Parse the A2.9 cloud service list (comma- or line-separated)."""
+    return [
+        {"service_name": item.strip(), "mfa_enabled": "Pending"}
+        for item in re.split(r"[\r\n,]+", text)
+        if item.strip()
+    ]
