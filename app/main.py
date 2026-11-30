@@ -9,7 +9,7 @@ from fastapi import FastAPI
 
 from app.core.context import AppContext
 from app.core.logging_config import configure_logging
-from app.routers import health
+from app.routers import extraction, health
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +32,7 @@ def create_app() -> FastAPI:
     )
     app.state.context = context
     app.include_router(health.router)
+    app.include_router(extraction.router)
     return app
 
 
