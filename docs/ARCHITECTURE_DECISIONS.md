@@ -31,3 +31,17 @@ was extracted. The 1.27/1.28 line returns the expected two cells.
 **Consequences.** Before lifting the pin, re-run the test suite. The
 generated-PDF tests in `tests/test_extraction_pdf.py` reproduce the
 problem. If 2.x is needed, adapt the extractor to its table model.
+
+## ADR-003: Flat `app/` package with routers and services (2026-11-30)
+
+**Context.** SecFormatters uses a `src/` layout because it has a plugin
+registry of processors. This project is a single deployable service with
+no plugin system.
+
+**Decision.** Use a flat `app/` package. `create_app()` builds the
+application and an `AppContext` on `app.state`. Routers only handle HTTP,
+and logic lives in `services/`, so the extractor can be used from scripts
+and tests without the web layer.
+
+**Consequences.** If a registry of rule sets or output formats appears
+later, revisit the `src/` layout then.
