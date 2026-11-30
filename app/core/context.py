@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 
+from fastapi import Request
+
 
 class AppContext:
     """Holds paths and settings; one instance lives on ``app.state.context``."""
@@ -26,3 +28,8 @@ class AppContext:
     @property
     def max_upload_bytes(self) -> int:
         return int(os.environ.get("MAX_UPLOAD_MB", "20")) * 1024 * 1024
+
+
+def get_context(request: Request) -> AppContext:
+    """FastAPI dependency returning the context created at startup."""
+    return request.app.state.context
