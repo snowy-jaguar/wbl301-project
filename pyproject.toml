@@ -20,3 +20,15 @@ test = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]
+
+[tool.ruff]
+exclude = [".venv", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "N"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
