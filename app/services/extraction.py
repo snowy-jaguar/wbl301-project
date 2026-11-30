@@ -64,3 +64,38 @@ def required_sample(total: int) -> int:
         if low <= total <= high:
             return sample
     return 0
+
+
+# ── Answer parsing ─────────────────────────────────────────────────────────
+
+# Words that mark a line as a real operating system entry, not hardware or a location
+_OS_SIGNAL_RE = re.compile(
+    r"windows|macos|mac\s*os|ios|ipados|android|linux|ubuntu|debian|centos|rhel|red\s*hat|chrome\s*os",
+    re.IGNORECASE,
+)
+_OS_EXTRACT_RE = re.compile(
+    r"(Windows\s+Server[^\n,;]{0,40}"
+    r"|Windows\s+\d+[^\n,;]{0,50}"
+    r"|mac\s*OS\s+\S+[^\n,;]{0,20}"
+    r"|iOS\s+[\d.x]+"
+    r"|iPadOS\s+[\d.x]+"
+    r"|Android\s+[\d.x]+"
+    r"|Ubuntu\s+[\d.]+[\w.]*"
+    r"|RHEL\s+[\d.]+[\w.]*"
+    r"|Red\s+Hat[^\n,;]{0,30})",
+    re.IGNORECASE,
+)
+
+
+def _split_quantity(line: str) -> tuple[int | None, str]:
+    """Split a device line into ``(quantity, description)``.
+
+    Handles ``2x Windows 11``, ``15 Dell laptops ...`` and ``... x55``.
+    """
+    if m := re.match(r"^(\d+)\s*[xX]\s+(.+)", line):
+        return int(m.group(1)), m.group(2).strip()
+    if m := re.match(r"^(\d{1,4})\s+(.+)", line):
+        return int(m.group(1)), m.group(2).strip()
+    if m := re.search(r"\s+[xX]\s*(\d+)\s*$", line):
+        return int(m.group(1)), line[: m.start()].strip()
+    return None, line
