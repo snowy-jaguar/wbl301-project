@@ -1,5 +1,6 @@
 """Application context: paths, environment and configuration in one place."""
 
+import os
 from pathlib import Path
 
 
@@ -9,3 +10,11 @@ class AppContext:
     @property
     def base_dir(self) -> Path:
         return Path(__file__).resolve().parent.parent.parent
+
+    @property
+    def environment(self) -> str:
+        return os.environ.get("APP_ENV", "development")
+
+    @property
+    def debug(self) -> bool:
+        return self.environment == "development"
