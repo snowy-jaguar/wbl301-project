@@ -22,3 +22,7 @@ class AppContext:
     @property
     def log_level(self) -> str:
         return os.environ.get("LOG_LEVEL", "DEBUG" if self.debug else "INFO").upper()
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return int(os.environ.get("MAX_UPLOAD_MB", "20")) * 1024 * 1024
