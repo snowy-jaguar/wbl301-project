@@ -99,3 +99,30 @@ def _split_quantity(line: str) -> tuple[int | None, str]:
     if m := re.search(r"\s+[xX]\s*(\d+)\s*$", line):
         return int(m.group(1)), line[: m.start()].strip()
     return None, line
+
+
+def parse_device_lines(text: str, device_type: str) -> list[dict]:
+    """Parse a free-text device list (A2.4 / A2.5 / A2.6) into scope entries.
+
+    Lines with no OS signal (e.g. ``9x Dell, 1x Lenovo``) and short location
+    headers (e.g. ``UK``) are skipped.
+    """
+    entries = []
+    for raw_line in re.split(r"[\r\n]+", text):
+        line = raw_line.strip()
+        if len(line) <= 4 or not _OS_SIGNAL_RE.search(line):
+            continue
+
+        qty, desc = _split_quantity(line)
+        os_match = _OS_EXTRACT_RE.search(desc)
+        os_desc = (os_match.group(0).strip() if os_match else desc).rstrip(".,;")
+        if os_desc:
+            entries.append(
+                {
+                    "device_type": device_type,
+                    "os_description": os_desc,
+                    "total_quantity": qty or 1,
+                    "required_sample": required_sample(qty or 1),
+                }
+            )
+    return entries
