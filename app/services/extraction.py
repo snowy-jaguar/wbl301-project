@@ -126,3 +126,20 @@ def parse_device_lines(text: str, device_type: str) -> list[dict]:
                 }
             )
     return entries
+
+
+def parse_network_lines(text: str) -> list[dict]:
+    """Parse A2.7 lines such as ``Office LAN at London for staff``."""
+    entries = []
+    for raw_line in re.split(r"[\r\n]+", text):
+        line = raw_line.strip()
+        if not line:
+            continue
+        m = re.match(r"^(.+?)\s+at\s+(.+?)(?:\s+for\s+.+)?$", line, re.IGNORECASE)
+        if m:
+            entries.append(
+                {"network_name": m.group(1).strip(), "location": m.group(2).strip()}
+            )
+        else:
+            entries.append({"network_name": line, "location": ""})
+    return entries
