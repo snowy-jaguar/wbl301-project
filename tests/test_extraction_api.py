@@ -23,3 +23,15 @@ def test_upload_rejects_unreadable_pdf(client):
         "/extraction", files={"file": ("broken.pdf", b"not a pdf", "application/pdf")}
     )
     assert response.status_code == 422
+
+
+def test_upload_rejects_pdf_without_answers(client):
+    import pymupdf
+
+    doc = pymupdf.open()
+    doc.new_page()
+    response = client.post(
+        "/extraction", files={"file": ("blank.pdf", doc.tobytes(), "application/pdf")}
+    )
+    assert response.status_code == 422
+    assert "No CE question answers" in response.json()["detail"]
