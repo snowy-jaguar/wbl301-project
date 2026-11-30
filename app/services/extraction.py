@@ -44,3 +44,23 @@ def extract_answers(pdf_bytes: bytes) -> tuple[dict[str, str], str | None]:
                         answers[m.group(1)] = answer
 
     return answers, report_date
+
+
+# ── CE+ sampling ───────────────────────────────────────────────────────────
+
+# (min devices, max devices, devices to sample), from the CE+ sampling rules
+_SAMPLING_RULES: tuple[tuple[int, int, int], ...] = (
+    (1, 1, 1),
+    (2, 5, 2),
+    (6, 19, 3),
+    (20, 60, 4),
+    (61, 9999, 5),
+)
+
+
+def required_sample(total: int) -> int:
+    """Return how many devices a CE+ audit must sample from a population."""
+    for low, high, sample in _SAMPLING_RULES:
+        if low <= total <= high:
+            return sample
+    return 0
