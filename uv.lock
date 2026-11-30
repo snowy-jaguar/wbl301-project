@@ -716,6 +716,7 @@ wheels = [
 name = "wbl301-assessor-helper"
 version = "2026.11.30"
 source = { virtual = "." }
+default-groups = ["dev", "test"]
 dependencies = [
     { name = "fastapi" },
     { name = "pymupdf" },
