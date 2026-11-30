@@ -18,3 +18,16 @@ reports, built on PyMuPDF's `find_tables()`.
   scanned or unusual PDFs defeat table detection.
 - PyMuPDF is AGPL-licensed. That is acceptable for an internal tool
   that is not distributed, but would need reviewing before any wider release.
+
+## ADR-002: Pin PyMuPDF below 2.0 (2026-11-30)
+
+**Context.** With PyMuPDF 2.2, `find_tables()` on a ruled two-column
+table returned an extra empty middle column and split multi-line cells
+into separate rows. Answers therefore landed in the wrong cell and nothing
+was extracted. The 1.27/1.28 line returns the expected two cells.
+
+**Decision.** Constrain the dependency to `pymupdf>=1.27.2.3,<2`.
+
+**Consequences.** Before lifting the pin, re-run the test suite. The
+generated-PDF tests in `tests/test_extraction_pdf.py` reproduce the
+problem. If 2.x is needed, adapt the extractor to its table model.
