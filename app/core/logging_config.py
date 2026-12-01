@@ -9,6 +9,8 @@
 """
 
 import logging
+import os
+import sys
 from datetime import UTC, datetime
 from typing import override
 
@@ -47,3 +49,53 @@ class JsonFormatter(logging.Formatter):
         if record.exc_info:
             entry["exc_info"] = self.formatException(record.exc_info)
         return msgspec.json.encode(entry).decode("utf-8")
+
+
+# ── Colour support ─────────────────────────────────────────────────────────
+
+# Cached in the environment so uvicorn's --reload worker, a separate process,
+# makes the same decision as the reloader that spawned it.
+_COLOR_ENV_VAR = "WBL301_LOG_COLOR"
+
+
+def _windows_ansi_supported() -> bool:
+    """Enable VT processing on legacy Windows consoles; False if that fails.
+
+    Plain cmd.exe/conhost prints ANSI codes as literal text unless VT
+    processing is switched on, and isatty() alone can't tell.
+    """
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+
+        std_error_handle = -12
+        enable_vt_processing = 0x0004
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(std_error_handle)
+        mode = ctypes.c_uint32()
+        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        if mode.value & enable_vt_processing:
+            return True
+        return bool(kernel32.SetConsoleMode(handle, mode.value | enable_vt_processing))
+    except OSError:
+        return False
+
+
+def resolve_color_support() -> tuple[bool, str]:
+    """Return whether to colour console output, and why."""
+    cached = os.environ.get(_COLOR_ENV_VAR)
+    if cached is not None:
+        return cached == "1", "inherited from parent process"
+
+    if not sys.stderr.isatty():
+        use_colors, reason = False, "stderr is not a terminal"
+    elif not _windows_ansi_supported():
+        use_colors, reason = False, "terminal does not support ANSI escape sequences"
+    else:
+        use_colors, reason = True, "terminal with ANSI support detected"
+
+    os.environ[_COLOR_ENV_VAR] = "1" if use_colors else "0"
+    return use_colors, reason
