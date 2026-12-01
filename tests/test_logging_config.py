@@ -28,3 +28,16 @@ def test_json_formatter_includes_exception():
         record = _record(exc_info=sys.exc_info())
     entry = json.loads(logging_config.JsonFormatter().format(record))
     assert "ValueError: boom" in entry["exc_info"]
+
+
+def test_console_formatter_plain_output_has_no_ansi_codes():
+    line = logging_config.ConsoleFormatter(use_colors=False).format(_record())
+    assert "\033[" not in line
+    assert line.endswith("] INFO app.test: hello")
+
+
+def test_console_formatter_colours_access_log_status():
+    record = _record("uvicorn.access", '127.0.0.1:1 - "GET /health HTTP/1.1" 404')
+    line = logging_config.ConsoleFormatter(use_colors=True).format(record)
+    assert "\033[31m404\033[0m" in line  # 4xx in red
+    assert "\033[36mGET\033[0m" in line  # GET in cyan
