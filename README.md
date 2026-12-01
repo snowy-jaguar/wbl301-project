@@ -38,6 +38,12 @@ tests/                 smoke and unit tests on generated PDFs
 docs/                  design decisions
 ```
 
+## Logging
+
+Logs go to the console and, as JSON Lines, to `logs/app.log.jsonl`. Set
+`LOG_LEVEL` and `LOG_DIR` to change the level and location (see
+`.env.example`).
+
 ## Data handling
 
 Real assessment PDFs contain client information. They **must not be
