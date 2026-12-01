@@ -41,3 +41,22 @@ def test_console_formatter_colours_access_log_status():
     line = logging_config.ConsoleFormatter(use_colors=True).format(record)
     assert "\033[31m404\033[0m" in line  # 4xx in red
     assert "\033[36mGET\033[0m" in line  # GET in cyan
+
+
+def test_colour_decision_is_inherited_from_environment(monkeypatch):
+    monkeypatch.setenv("WBL301_LOG_COLOR", "1")
+    assert logging_config.resolve_color_support() == (
+        True,
+        "inherited from parent process",
+    )
+
+
+def test_setup_logging_writes_jsonl_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("WBL301_LOG_COLOR", "0")
+    listener = logging_config.setup_logging("INFO", tmp_path)
+    logging.getLogger("app.test").warning("written to file")
+    listener.stop()
+
+    lines = (tmp_path / "app.log.jsonl").read_text().splitlines()
+    messages = [json.loads(line)["message"] for line in lines]
+    assert "written to file" in messages
