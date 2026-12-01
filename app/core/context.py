@@ -26,6 +26,10 @@ class AppContext:
         return os.environ.get("LOG_LEVEL", "DEBUG" if self.debug else "INFO").upper()
 
     @property
+    def log_dir(self) -> Path:
+        return Path(os.environ.get("LOG_DIR", self.base_dir / "logs"))
+
+    @property
     def max_upload_bytes(self) -> int:
         return int(os.environ.get("MAX_UPLOAD_MB", "20")) * 1024 * 1024
 
