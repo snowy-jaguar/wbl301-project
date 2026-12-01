@@ -99,3 +99,56 @@ def resolve_color_support() -> tuple[bool, str]:
 
     os.environ[_COLOR_ENV_VAR] = "1" if use_colors else "0"
     return use_colors, reason
+
+
+# ── Console formatter ──────────────────────────────────────────────────────
+
+
+class ConsoleFormatter(logging.Formatter):
+    """``[date T time] LEVEL logger: message``, coloured when enabled."""
+
+    RESET = "\033[0m"
+    DATE_COLOR = "\033[36m"  # cyan
+    TIME_COLOR = "\033[34m"  # blue
+    NAME_COLOR = "\033[90m"  # dim grey
+    LEVEL_COLORS = {
+        "DEBUG": "\033[36m",  # cyan
+        "INFO": "\033[32m",  # green
+        "WARNING": "\033[33m",  # yellow
+        "ERROR": "\033[31m",  # red
+        "CRITICAL": "\033[97m\033[41m",  # white on red
+    }
+    NAMESPACE_COLORS = {
+        "uvicorn": "\033[34m",  # blue
+        "app": "\033[96m",  # bright cyan
+    }
+
+    def __init__(self, use_colors: bool) -> None:
+        super().__init__()
+        self.use_colors = use_colors
+
+    def _paint(self, text: str, color: str | None) -> str:
+        return f"{color}{text}{self.RESET}" if color else text
+
+    @override
+    def format(self, record: logging.LogRecord) -> str:
+        dt = datetime.fromtimestamp(record.created).astimezone()
+        date_str = dt.strftime("%Y-%m-%d")
+        time_str = dt.strftime("%H:%M:%S%z")
+        level_name = record.levelname
+        name = record.name
+        message = record.getMessage()
+
+        if record.exc_info:
+            message = f"{message}\n{self.formatException(record.exc_info)}"
+
+        if self.use_colors:
+            date_str = self._paint(date_str, self.DATE_COLOR)
+            time_str = self._paint(time_str, self.TIME_COLOR)
+            namespace = name.partition(".")[0]
+            name = self._paint(
+                name, self.NAMESPACE_COLORS.get(namespace, self.NAME_COLOR)
+            )
+            level_name = self._paint(level_name, self.LEVEL_COLORS.get(level_name))
+
+        return f"[{date_str}T{time_str}] {level_name} {name}: {message}"
