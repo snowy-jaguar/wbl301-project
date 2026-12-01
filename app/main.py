@@ -8,7 +8,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from app.core.context import AppContext
-from app.core.logging_config import configure_logging
+from app.core.logging_config import setup_logging
 from app.routers import extraction, health
 
 logger = logging.getLogger(__name__)
@@ -17,10 +17,11 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     context = app.state.context
-    configure_logging(context.log_level)
+    listener = setup_logging(context.log_level, context.log_dir)
     logger.info("Starting in %s mode", context.environment)
     yield
     logger.info("Shutting down")
+    listener.stop()
 
 
 def create_app() -> FastAPI:

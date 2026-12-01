@@ -9,23 +9,19 @@
 """
 
 import logging
+import logging.config
 import os
+import queue
 import re
 import sys
 from datetime import UTC, datetime
+from logging.handlers import QueueListener
+from pathlib import Path
 from typing import override
 
 import msgspec
 
 logger = logging.getLogger(__name__)
-
-
-def configure_logging(level: str) -> None:
-    """Send timestamped log lines to stderr at the given level."""
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s %(levelname)-8s %(name)s: %(message)s",
-    )
 
 
 # ── Formatters ─────────────────────────────────────────────────────────────
@@ -189,3 +185,53 @@ class ConsoleFormatter(logging.Formatter):
             level_name = self._paint(level_name, self.LEVEL_COLORS.get(level_name))
 
         return f"[{date_str}T{time_str}] {level_name} {name}: {message}"
+
+
+# ── Setup ──────────────────────────────────────────────────────────────────
+
+
+def setup_logging(level: str, log_dir: Path) -> QueueListener:
+    """Route all logging through a queue to the console and a JSONL file.
+
+    Returns the started listener; call ``.stop()`` on shutdown to flush it.
+    """
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_file = log_dir / "app.log.jsonl"
+    log_queue: queue.Queue[logging.LogRecord] = queue.Queue(-1)
+
+    logging.config.dictConfig(
+        {
+            "version": 1,
+            "disable_existing_loggers": False,
+            "handlers": {
+                "queue": {"class": "logging.handlers.QueueHandler", "queue": log_queue},
+            },
+            "root": {"level": level, "handlers": ["queue"]},
+            # Uvicorn installs its own handlers with propagate=False before the
+            # app starts. Clear them so its records reach the root queue too.
+            "loggers": {
+                name: {"handlers": [], "level": "INFO", "propagate": True}
+                for name in ("uvicorn", "uvicorn.error", "uvicorn.access")
+            },
+        }
+    )
+
+    use_colors, color_reason = resolve_color_support()
+    console_handler = logging.StreamHandler(sys.stderr)
+    console_handler.setFormatter(ConsoleFormatter(use_colors=use_colors))
+    file_handler = logging.FileHandler(log_file, encoding="utf-8")
+    file_handler.setFormatter(JsonFormatter())
+
+    listener = QueueListener(
+        log_queue, console_handler, file_handler, respect_handler_level=True
+    )
+    listener.start()
+
+    logger.info(
+        "Logging configured (pid=%d, colours=%s [%s], file=%s)",
+        os.getpid(),
+        "on" if use_colors else "off",
+        color_reason,
+        log_file,
+    )
+    return listener
