@@ -45,3 +45,21 @@ and tests without the web layer.
 
 **Consequences.** If a registry of rule sets or output formats appears
 later, revisit the `src/` layout then.
+
+## ADR-004: Queue-based logging shared with SecFormatters (2026-12-01)
+
+**Context.** SecFormatters and the other projects use the same logging
+design: a `QueueHandler` on the root logger, a `QueueListener` writing to
+the console and a JSON Lines file, and msgspec for JSON encoding.
+SecFormatters' version is the most complete.
+
+**Decision.** Port SecFormatters' `logging_config` into `app/core`. Log
+level and directory come from `AppContext` (`LOG_LEVEL`, `LOG_DIR`), and
+the lifespan stops the listener on shutdown so queued records are flushed.
+
+**Consequences.**
+- Console output is coloured only when stderr is a terminal that supports
+  it, so piped and CI output stays plain.
+- `logs/app.log.jsonl` gives a structured record that can be used as
+  evidence of processing during evaluation. It must be treated like the
+  PDFs themselves if a log message ever includes client data.
