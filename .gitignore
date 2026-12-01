@@ -219,3 +219,6 @@ __marimo__/
 
 # Local assessment PDFs - may contain client data, never commit
 samples/private/
+
+# Application logs
+logs/
