@@ -10,6 +10,7 @@
 
 import logging
 import os
+import re
 import sys
 from datetime import UTC, datetime
 from typing import override
@@ -118,6 +119,24 @@ class ConsoleFormatter(logging.Formatter):
         "ERROR": "\033[31m",  # red
         "CRITICAL": "\033[97m\033[41m",  # white on red
     }
+    # Same conventions as uvicorn's own AccessFormatter
+    STATUS_COLORS = {
+        "1": "\033[97m",  # bright white
+        "2": "\033[32m",  # green
+        "3": "\033[33m",  # yellow
+        "4": "\033[31m",  # red
+        "5": "\033[91m",  # bright red
+    }
+    METHOD_COLORS = {
+        "GET": "\033[36m",  # cyan
+        "POST": "\033[32m",  # green
+        "PUT": "\033[33m",  # yellow
+        "PATCH": "\033[35m",  # magenta
+        "DELETE": "\033[31m",  # red
+    }
+    PATH_STYLE = "\033[4m"  # underline
+    # uvicorn's access-log message: '%s - "%s %s HTTP/%s" %d'
+    ACCESS_LOG_RE = re.compile(r'^(\S+) - "(\S+) (.*) HTTP/([\d.]+)" (\d{3})$')
     NAMESPACE_COLORS = {
         "uvicorn": "\033[34m",  # blue
         "app": "\033[96m",  # bright cyan
@@ -130,6 +149,21 @@ class ConsoleFormatter(logging.Formatter):
     def _paint(self, text: str, color: str | None) -> str:
         return f"{color}{text}{self.RESET}" if color else text
 
+    def _format_access_message(self, message: str) -> str:
+        """Colour the method, path and status in a uvicorn access line.
+
+        Parses the rendered message: QueueHandler has already merged
+        record.args into it by the time the listener formats the record.
+        """
+        match = self.ACCESS_LOG_RE.match(message)
+        if not match:
+            return message
+        client, method, path, http_version, status = match.groups()
+        method = self._paint(method, self.METHOD_COLORS.get(method))
+        path = self._paint(path, self.PATH_STYLE)
+        status = self._paint(status, self.STATUS_COLORS.get(status[0]))
+        return f'{client} - "{method} {path} HTTP/{http_version}" {status}'
+
     @override
     def format(self, record: logging.LogRecord) -> str:
         dt = datetime.fromtimestamp(record.created).astimezone()
@@ -138,6 +172,9 @@ class ConsoleFormatter(logging.Formatter):
         level_name = record.levelname
         name = record.name
         message = record.getMessage()
+
+        if self.use_colors and record.name == "uvicorn.access":
+            message = self._format_access_message(message)
 
         if record.exc_info:
             message = f"{message}\n{self.formatException(record.exc_info)}"
