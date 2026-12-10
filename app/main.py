@@ -4,6 +4,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from app.core.context import AppContext
+from app.routers import health
 
 
 def create_app() -> FastAPI:
@@ -13,6 +14,7 @@ def create_app() -> FastAPI:
         debug=context.debug,
     )
     app.state.context = context
+    app.include_router(health.router)
     return app
 
 
