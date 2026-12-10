@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 
 def create_app() -> FastAPI:
-    raise NotImplementedError
+    return FastAPI(title="WBL301 Assessor Helper")
 
 
 if __name__ == "__main__":
