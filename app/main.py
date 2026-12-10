@@ -3,9 +3,17 @@
 import uvicorn
 from fastapi import FastAPI
 
+from app.core.context import AppContext
+
 
 def create_app() -> FastAPI:
-    return FastAPI(title="WBL301 Assessor Helper")
+    context = AppContext()
+    app = FastAPI(
+        title="WBL301 Assessor Helper",
+        debug=context.debug,
+    )
+    app.state.context = context
+    return app
 
 
 if __name__ == "__main__":
