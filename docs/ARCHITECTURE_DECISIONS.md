@@ -1,65 +1,55 @@
 # Architecture Decisions
 
-Short records of why the project is shaped the way it is. Add a new entry
-rather than editing an old one when a decision changes.
+Why the project is built the way it is. When a decision changes, add a new
+entry instead of editing the old one.
 
-## ADR-001: PyMuPDF for PDF extraction, not Docling (2026-11-30)
+## ADR-001: Use PyMuPDF instead of Docling (2026-11-30)
 
-**Context.** The proposal listed Docling as a candidate for layout-aware
-extraction. It was a suggestion, not a requirement. The SecFormatters
-project already contains a working extractor for IASME/Pervade answer
-reports, built on PyMuPDF's `find_tables()`.
+**Context:** The proposal suggested Docling. SecFormatters already extracts
+IASME/Pervade answers using PyMuPDF's `find_tables()`.
 
-**Decision.** Port the SecFormatters extractor and keep PyMuPDF.
+**Decision:** Reuse the SecFormatters extractor.
 
-**Consequences.**
-- A proven baseline is available from day one.
-- Docling remains an option to evaluate against this baseline if
-  scanned or unusual PDFs defeat table detection.
-- PyMuPDF is AGPL-licensed. That is acceptable for an internal tool
-  that is not distributed, but would need reviewing before any wider release.
+**Consequences:**
+- Extraction works from the start.
+- Docling can still be compared if scanned PDFs break table detection.
+- PyMuPDF is AGPL-licensed: fine for internal use, but check before
+  distributing.
 
 ## ADR-002: Pin PyMuPDF below 2.0 (2026-11-30)
 
-**Context.** With PyMuPDF 2.2, `find_tables()` on a ruled two-column
-table returned an extra empty middle column and split multi-line cells
-into separate rows. Answers therefore landed in the wrong cell and nothing
-was extracted. The 1.27/1.28 line returns the expected two cells.
+**Context:** In PyMuPDF 2.2, `find_tables()` adds an empty middle column to
+a two-column table and splits multi-line cells into separate rows, so no
+answers are extracted. Version 1.28 reads the table correctly.
 
-**Decision.** Constrain the dependency to `pymupdf>=1.27.2.3,<2`.
+**Decision:** Require `pymupdf>=1.27.2.3,<2`.
 
-**Consequences.** Before lifting the pin, re-run the test suite. The
-generated-PDF tests in `tests/test_extraction_pdf.py` reproduce the
-problem. If 2.x is needed, adapt the extractor to its table model.
+**Consequences:** Run the tests before removing the pin.
+`tests/test_extraction_pdf.py` fails on 2.x, so it will show whether the
+extractor needs changing.
 
-## ADR-003: Flat `app/` package with routers and services (2026-11-30)
+## ADR-003: Flat `app/` package (2026-11-30)
 
-**Context.** SecFormatters uses a `src/` layout because it has a plugin
-registry of processors. This project is a single deployable service with
-no plugin system.
+**Context:** SecFormatters uses a `src/` layout because it loads processors
+as plugins. This project is one service with no plugins.
 
-**Decision.** Use a flat `app/` package. `create_app()` builds the
-application and an `AppContext` on `app.state`. Routers only handle HTTP,
-and logic lives in `services/`, so the extractor can be used from scripts
-and tests without the web layer.
+**Decision:** Use a flat `app/` package. `create_app()` builds the app and
+stores an `AppContext` on `app.state`. Routers handle HTTP only; the logic
+is in `services/`.
 
-**Consequences.** If a registry of rule sets or output formats appears
-later, revisit the `src/` layout then.
+**Consequences:** Scripts and tests can use the extractor without the web
+layer. Move to `src/` if plugins are ever needed.
 
-## ADR-004: Queue-based logging shared with SecFormatters (2026-12-01)
+## ADR-004: Reuse the SecFormatters logging setup (2026-12-01)
 
-**Context.** SecFormatters and the other projects use the same logging
-design: a `QueueHandler` on the root logger, a `QueueListener` writing to
-the console and a JSON Lines file, and msgspec for JSON encoding.
-SecFormatters' version is the most complete.
+**Context:** My other projects all log through a queue to the console and
+a JSON Lines file. SecFormatters has the most complete version.
 
-**Decision.** Port SecFormatters' `logging_config` into `app/core`. Log
-level and directory come from `AppContext` (`LOG_LEVEL`, `LOG_DIR`), and
-the lifespan stops the listener on shutdown so queued records are flushed.
+**Decision:** Port it to `app/core/logging_config.py`, taking the level and
+folder from `AppContext` (`LOG_LEVEL`, `LOG_DIR`). The app stops the queue
+listener on shutdown so no log lines are lost.
 
-**Consequences.**
-- Console output is coloured only when stderr is a terminal that supports
-  it, so piped and CI output stays plain.
-- `logs/app.log.jsonl` gives a structured record that can be used as
-  evidence of processing during evaluation. It must be treated like the
-  PDFs themselves if a log message ever includes client data.
+**Consequences:**
+- Colours are only used when the terminal supports them.
+- `logs/app.log.jsonl` keeps a structured copy of every log line. Treat it
+  as sensitive if a message ever includes client data.
