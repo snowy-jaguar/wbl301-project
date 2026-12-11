@@ -104,4 +104,6 @@ generates its own synthetic PDFs.
 
 ## Further reading
 
+- [Project proposal](docs/PROPOSAL.md)
+- [Technology stack](docs/TECH_STACK.md)
 - [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)
