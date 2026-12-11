@@ -7,6 +7,8 @@ question IDs (standard IASME labels such as ``A2.4``). Pass
 holds the PDFs.
 """
 
+import hashlib
+
 import pymupdf
 
 from app.services.extraction import QUESTION_ID_RE
@@ -91,4 +93,25 @@ def describe_page(page: pymupdf.Page, include_text: bool) -> dict:
             describe_table(table.extract(), table.bbox, include_text)
             for table in page.find_tables()
         ],
+    }
+
+
+def inspect_pdf(pdf_bytes: bytes, include_text: bool = False) -> dict:
+    """Describe a whole PDF. Identified by a content hash, never its filename."""
+    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+        pages = [describe_page(page, include_text) for page in doc]
+        metadata = summarise_metadata(doc.metadata, include_text)
+
+    question_ids = {
+        qid
+        for page in pages
+        for table in page["tables"]
+        for qid in table["question_ids"]
+    }
+    return {
+        "fingerprint": hashlib.sha256(pdf_bytes).hexdigest()[:12],
+        "page_count": len(pages),
+        "metadata": metadata,
+        "question_ids": sorted(question_ids, key=question_id_key),
+        "pages": pages,
     }
