@@ -11,7 +11,8 @@ import pymupdf
 
 # ── Raw extraction ─────────────────────────────────────────────────────────
 
-_QUESTION_ID_RE = re.compile(r"^(A\d+(?:\.\d+)+)\s")
+# Question labels start with an ID such as A2.4 or A6.2.2
+QUESTION_ID_RE = re.compile(r"^(A\d+(?:\.\d+)+)\s")
 _REPORT_DATE_RE = re.compile(r"Report\s+date:\s*(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})")
 
 
@@ -39,7 +40,7 @@ def extract_answers(pdf_bytes: bytes) -> tuple[dict[str, str], str | None]:
                         continue
                     label = str(row[0] or "").strip()
                     answer = str(row[1] or "").strip()
-                    m = _QUESTION_ID_RE.match(label)
+                    m = QUESTION_ID_RE.match(label)
                     if m and answer:
                         answers[m.group(1)] = answer
 
