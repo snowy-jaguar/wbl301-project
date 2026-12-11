@@ -34,7 +34,9 @@ def create_app() -> FastAPI:
     app.state.context = context
     app.include_router(health.router)
     app.include_router(extraction.router)
-    app.include_router(inspection.router)
+    if context.environment == "development":
+        # Developer tooling for studying PDF layouts, not an assessor feature
+        app.include_router(inspection.router)
     return app
 
 
