@@ -78,9 +78,10 @@ The AI/ML experiment can start only when the core workflow works end to end and 
 
 The experiment should be evaluated for usefulness, agreement with assessor decisions, false reassurance, processing time, and data-handling suitability. It will not be incorporated into the main workflow if it cannot meet the agreed privacy, reliability, explainability, or human-review requirements. Its findings can instead be documented as future work.
 
-## Immediate Validation Work
+## Validation Work
 
-1. Test Docling on a small set of representative, manually checked PDF samples.
-2. Record extraction accuracy for question labels, answers, tables, and reading order.
-3. Build the deterministic matching baseline and assessor-facing review output.
-4. Confirm the data-handling constraints before making any decision on AI/ML tooling.
+1. **Done:** reused the SecFormatters PyMuPDF extractor instead of evaluating Docling (ADR-001). Tests run on generated PDFs.
+2. Survey real report layouts with the PDF structure inspector, run on a work machine so client PDFs stay there.
+3. Record extraction accuracy for question labels, answers, tables and reading order across those layouts.
+4. Build the deterministic matching baseline and assessor-facing review output.
+5. Confirm the data-handling constraints before choosing any AI tooling.
