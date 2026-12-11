@@ -51,7 +51,12 @@ The PDF structure inspector sits beside extraction as developer tooling. It isn'
 
 The minimum deliverable will use deterministic rules and human assessor review. A learning algorithm or generative-AI interpretation component is not part of the core build. No model, provider, or external AI service has been selected.
 
-Docling may use layout, OCR, or table-recognition models to extract document structure. This is distinct from using AI to interpret answers or make assessment recommendations.
+If built, AI would act as a fallback in two places:
+
+1. **PDF reading:** when the deterministic extractor can't parse a report's layout.
+2. **Answer interpretation:** suggesting how to read a vague answer, to help choose the type of feedback.
+
+In both cases the deterministic path runs first, and an assessor reviews every suggestion.
 
 ### Rationale
 
