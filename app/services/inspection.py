@@ -126,7 +126,19 @@ def _counts(values) -> dict[str, int]:
 
 
 def compare_reports(reports: list[dict]) -> dict:
-    """Summarise how a batch of inspected PDFs differ from each other."""
+    """Summarise how a batch of inspected PDFs differ from each other.
+
+    A question ID counts as "common" when at least half the PDFs contain it;
+    each PDF lacking a common ID is listed under ``missing_common_ids``.
+    """
+    seen = Counter(qid for report in reports for qid in report["question_ids"])
+    common = {qid for qid, count in seen.items() if count * 2 >= len(reports)}
+
+    missing = {}
+    for report in reports:
+        if gaps := common - set(report["question_ids"]):
+            missing[report["fingerprint"]] = sorted(gaps, key=question_id_key)
+
     return {
         "pdf_count": len(reports),
         "producers": _counts(
@@ -140,4 +152,9 @@ def compare_reports(reports: list[dict]) -> dict:
             for page in r["pages"]
             for table in page["tables"]
         ),
+        "question_id_frequency": {
+            qid: seen[qid] for qid in sorted(seen, key=question_id_key)
+        },
+        "missing_common_ids": missing,
+        "no_question_ids": [r["fingerprint"] for r in reports if not r["question_ids"]],
     }
