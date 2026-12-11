@@ -31,12 +31,29 @@ uv run python -m scripts.parse_ce_pdf path/to/answers.pdf
 app/
   main.py              create_app() factory and lifespan
   core/                AppContext, logging
-  routers/             HTTP only: health, extraction upload
-  services/            business logic: PDF extraction and answer parsing
+  routers/             HTTP only: health, extraction and inspection uploads
+  services/            business logic: PDF extraction, parsing and inspection
 scripts/               developer CLIs
 tests/                 smoke and unit tests on generated PDFs
 docs/                  design decisions
 ```
+
+## Inspecting PDF structure
+
+To compare the layout of many answer reports, for example to find versions
+the extractor doesn't handle:
+
+```bash
+uv run python -m scripts.inspect_pdfs ~/client-pdfs --out ~/pdf-structure
+```
+
+This writes one JSON file per PDF and a `summary.json` comparing them:
+producers, page counts, table widths, and PDFs missing common question IDs.
+Answers and identifying metadata are replaced with size descriptions, and
+filenames only appear on the console. `--include-text` keeps the full text,
+and is refused if the output folder is inside this repository.
+
+`POST /inspection` returns the same redacted structure for one uploaded PDF.
 
 ## Logging
 
@@ -48,7 +65,8 @@ Logs go to the console and, as JSON Lines, to `logs/app.log.jsonl`. Set
 
 Real assessment PDFs contain client information. They **must not be
 committed**. Keep any local samples in `samples/private/`, which is
-gitignored. The test suite generates its own synthetic PDFs.
+gitignored, or better, outside the repository altogether. The test suite
+generates its own synthetic PDFs.
 
 ## Further reading
 
