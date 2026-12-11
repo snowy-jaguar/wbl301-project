@@ -17,3 +17,15 @@ def test_describe_text_keeps_text_when_asked_and_ignores_blanks():
     )
     assert inspection.describe_text("  ", False) == ""
     assert inspection.describe_text(None, False) == ""
+
+
+def test_summarise_metadata_redacts_identifying_fields():
+    metadata = {
+        "title": "Acme Ltd CE answers",
+        "producer": "IASME portal",
+        "author": "",
+    }
+    assert inspection.summarise_metadata(metadata, False) == {
+        "title": "<text: 19 chars, 1 line>",
+        "producer": "IASME portal",
+    }
