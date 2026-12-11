@@ -17,6 +17,7 @@ from pathlib import Path
 import msgspec
 
 from app.core.context import AppContext
+from app.services.inspection import inspect_pdf
 
 
 def find_pdfs(paths: list[Path]) -> list[Path]:
@@ -56,6 +57,17 @@ def main() -> None:
     if args.include_text and out.is_relative_to(repo):
         parser.error(f"--include-text output must be outside the repository ({repo})")
     out.mkdir(parents=True, exist_ok=True)
+
+    reports = []
+    for pdf in find_pdfs(args.paths):
+        try:
+            report = inspect_pdf(pdf.read_bytes(), include_text=args.include_text)
+        except Exception as exc:  # one unreadable PDF shouldn't stop the batch
+            print(f"  skipped       {pdf}: {exc}")
+            continue
+        write_json(out / f"{report['fingerprint']}.json", report)
+        reports.append(report)
+        print(f"  {report['fingerprint']}  {len(report['question_ids']):>3} IDs  {pdf}")
 
 
 if __name__ == "__main__":
