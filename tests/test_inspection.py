@@ -60,3 +60,12 @@ def test_describe_table_counts_rows_columns_and_question_ids():
     assert table["question_ids"] == ["A1.1"]
     assert table["bbox"] == [10.0, 20, 300, 400]
     assert "Acme" not in str(table)
+
+
+def test_inspect_pdf_describes_the_generated_report(answer_pdf):
+    report = inspection.inspect_pdf(answer_pdf)
+    assert report["page_count"] == 1
+    assert report["question_ids"] == ["A1.1", "A2.4", "A2.7", "A2.9", "A5.1"]
+    [table] = report["pages"][0]["tables"]
+    assert (table["rows"], table["columns"]) == (5, 2)
+    assert len(report["fingerprint"]) == 12
