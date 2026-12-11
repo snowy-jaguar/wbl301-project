@@ -52,3 +52,25 @@ def describe_cell(text: str | None, include_text: bool) -> str:
 def question_id_key(question_id: str) -> tuple[int, ...]:
     """Sort key so that A2.10 comes after A2.9."""
     return tuple(int(part) for part in question_id[1:].split("."))
+
+
+# ── Layout ─────────────────────────────────────────────────────────────────
+
+
+def _round_box(box) -> list[float]:
+    return [round(v, 1) for v in box]
+
+
+def describe_table(rows: list[list[str | None]], bbox, include_text: bool) -> dict:
+    """Summarise one table: size, position, question IDs and redacted cells."""
+    question_ids = []
+    for row in rows:
+        if row and (m := QUESTION_ID_RE.match(str(row[0] or "").strip() + " ")):
+            question_ids.append(m.group(1))
+    return {
+        "bbox": _round_box(bbox),
+        "rows": len(rows),
+        "columns": max((len(row) for row in rows), default=0),
+        "question_ids": question_ids,
+        "cells": [[describe_cell(cell, include_text) for cell in row] for row in rows],
+    }
