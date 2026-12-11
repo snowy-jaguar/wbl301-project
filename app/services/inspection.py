@@ -7,6 +7,8 @@ question IDs (standard IASME labels such as ``A2.4``). Pass
 holds the PDFs.
 """
 
+import pymupdf
+
 from app.services.extraction import QUESTION_ID_RE
 
 # ── Redaction ──────────────────────────────────────────────────────────────
@@ -73,4 +75,20 @@ def describe_table(rows: list[list[str | None]], bbox, include_text: bool) -> di
         "columns": max((len(row) for row in rows), default=0),
         "question_ids": question_ids,
         "cells": [[describe_cell(cell, include_text) for cell in row] for row in rows],
+    }
+
+
+def describe_page(page: pymupdf.Page, include_text: bool) -> dict:
+    """Summarise one page: size, text blocks, ruled lines, images and tables."""
+    return {
+        "number": page.number + 1,
+        "size": [round(page.rect.width, 1), round(page.rect.height, 1)],
+        "rotation": page.rotation,
+        "text_blocks": len(page.get_text("blocks")),
+        "drawings": len(page.get_drawings()),
+        "images": len(page.get_images()),
+        "tables": [
+            describe_table(table.extract(), table.bbox, include_text)
+            for table in page.find_tables()
+        ],
     }
