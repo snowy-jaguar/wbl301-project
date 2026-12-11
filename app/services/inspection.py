@@ -10,6 +10,9 @@ holds the PDFs.
 
 # ── Redaction ──────────────────────────────────────────────────────────────
 
+# Metadata fields that can hold client names; the rest describe the software
+REDACTED_METADATA = frozenset({"title", "author", "subject", "keywords"})
+
 
 def describe_text(text: str | None, include_text: bool) -> str:
     """Return the text itself, or a placeholder giving only its size."""
@@ -18,3 +21,16 @@ def describe_text(text: str | None, include_text: bool) -> str:
         return text
     lines = len(text.splitlines())
     return f"<text: {len(text)} chars, {lines} line{'s' if lines != 1 else ''}>"
+
+
+def summarise_metadata(metadata: dict | None, include_text: bool) -> dict[str, str]:
+    """Keep producer/creator details; describe fields that may name a client."""
+    summary = {}
+    for key, value in (metadata or {}).items():
+        if not value:
+            continue
+        if key in REDACTED_METADATA:
+            summary[key] = describe_text(value, include_text)
+        else:
+            summary[key] = str(value)
+    return summary
