@@ -8,6 +8,7 @@ holds the PDFs.
 """
 
 import hashlib
+from collections import Counter
 
 import pymupdf
 
@@ -114,4 +115,29 @@ def inspect_pdf(pdf_bytes: bytes, include_text: bool = False) -> dict:
         "metadata": metadata,
         "question_ids": sorted(question_ids, key=question_id_key),
         "pages": pages,
+    }
+
+
+# ── Batch comparison ───────────────────────────────────────────────────────
+
+
+def _counts(values) -> dict[str, int]:
+    return {str(key): count for key, count in sorted(Counter(values).items(), key=str)}
+
+
+def compare_reports(reports: list[dict]) -> dict:
+    """Summarise how a batch of inspected PDFs differ from each other."""
+    return {
+        "pdf_count": len(reports),
+        "producers": _counts(
+            f"{r['metadata'].get('creator', '?')} / {r['metadata'].get('producer', '?')}"
+            for r in reports
+        ),
+        "page_counts": _counts(r["page_count"] for r in reports),
+        "table_columns": _counts(
+            table["columns"]
+            for r in reports
+            for page in r["pages"]
+            for table in page["tables"]
+        ),
     }
