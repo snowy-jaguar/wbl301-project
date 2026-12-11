@@ -69,3 +69,10 @@ def test_inspect_pdf_describes_the_generated_report(answer_pdf):
     [table] = report["pages"][0]["tables"]
     assert (table["rows"], table["columns"]) == (5, 2)
     assert len(report["fingerprint"]) == 12
+
+
+def test_inspect_pdf_redacts_answers_unless_asked(answer_pdf):
+    assert "Example Widgets" not in str(inspection.inspect_pdf(answer_pdf))
+    assert "Example Widgets" in str(
+        inspection.inspect_pdf(answer_pdf, include_text=True)
+    )
