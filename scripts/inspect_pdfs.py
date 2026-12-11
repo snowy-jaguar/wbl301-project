@@ -13,6 +13,8 @@ Usage:
 
 from pathlib import Path
 
+import msgspec
+
 
 def find_pdfs(paths: list[Path]) -> list[Path]:
     """Expand folders (recursively) into the PDF files they contain."""
@@ -27,6 +29,10 @@ def find_pdfs(paths: list[Path]) -> list[Path]:
         else:
             raise FileNotFoundError(f"{path} does not exist")
     return pdfs
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.write_bytes(msgspec.json.format(msgspec.json.encode(data), indent=2) + b"\n")
 
 
 def main() -> None:
