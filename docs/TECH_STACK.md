@@ -20,6 +20,15 @@ _First proposed in November 2026, before development started, and updated in Dec
 
 This adapts the modular Python architecture proposed for SecFormatters. The components remain separate so that the PDF extractor, answer mapping, matching rules, reviewer interface, and any future AI/ML experiment can be developed and evaluated independently.
 
+## Changes From the Proposal
+
+| Proposed | Now | Why |
+|---|---|---|
+| Docling | PyMuPDF | SecFormatters already extracts these reports with PyMuPDF, so extraction worked from the start (ADR-001). Docling is still an option for scanned PDFs. |
+| pandas | Plain Python | Answers are short question/answer lists, so a dataframe adds nothing yet. |
+| SecFormatters' `src/` layout | Flat `app/` package | One service with no plugins (ADR-003). |
+| (not planned) | PDF structure inspector | Compares real report layouts without exposing client data (ADR-005). |
+
 ## Core Architecture
 
 ```mermaid
