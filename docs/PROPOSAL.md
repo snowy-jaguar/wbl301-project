@@ -1,6 +1,6 @@
 # WBL301 Proposal Brief
 
-_As sent to my university supervisor and employer in October 2026._
+_First sent to my university supervisor and employer in October 2026, updated December 2026 (see [Changes](#changes-since-october-2026))._
 
 **Project title:** Cyber Essentials Assessment Workflow Assistant
 
@@ -26,3 +26,8 @@ I propose to build and evaluate an internal tool that extracts Cyber Essentials 
 **Stretch goal:** AI-assisted review, built only if the core workflow is complete and data-handling approval is in place. It would act as a fallback in two places: reading a PDF when the deterministic extractor can't parse its layout, and interpreting vague answers to help choose the right type of feedback. Its suggestions would be advisory, and an assessor would review every one.
 
 The project scope excludes automatic certification decisions, full IASME portal integration, production rollout, and replacing assessor judgement. The main risks are client-data handling, unreliable PDF extraction, over-trusting AI output, and scope growth. These would be managed using anonymised or synthetic data where possible, validation against checked samples, advisory-only AI, and a clearly limited prototype.
+
+## Changes since October 2026
+
+- **AI-assisted review is a stretch goal** (December 2026). The original made it an objective. After discussing it with my supervisor and head of technical, it became a stretch goal with a fallback role, so the core tool doesn't depend on it.
+- **Technology choices** are tracked in [TECH_STACK.md](TECH_STACK.md), with the reasons in [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md).
