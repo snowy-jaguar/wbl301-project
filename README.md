@@ -1,8 +1,13 @@
-# wbl301-assessor-helper
+# Cyber Essentials Assessment Workflow Assistant
 
-An internal tool that extracts client answers from IASME/Pervade Cyber
-Essentials answer-report PDFs and structures them for assessor review.
-Built for the WBL301 Work-Based Learning Synoptic Project.
+`wbl301-assessor-helper`: an internal tool that helps Cyber Essentials
+assessors review client answers.
+
+| | |
+|---|---|
+| **Module** | WBL301 Work-Based Learning Synoptic Project |
+| **Supervisor** | Ji-Jian Chin |
+| **Status** | In development: PDF extraction works; matching against marking standards is next |
 
 The tool supports the assessor and does not replace them. It never makes a
 certification decision.
