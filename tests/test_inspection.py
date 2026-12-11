@@ -50,3 +50,13 @@ def test_question_id_key_sorts_numerically():
         "A2.10",
         "A10.1",
     ]
+
+
+def test_describe_table_counts_rows_columns_and_question_ids():
+    rows = [["A1.1 Organisation name", "Acme Ltd"], ["Notes", None, "extra"]]
+    table = inspection.describe_table(rows, (10.04, 20, 300, 400), False)
+    assert table["rows"] == 2
+    assert table["columns"] == 3
+    assert table["question_ids"] == ["A1.1"]
+    assert table["bbox"] == [10.0, 20, 300, 400]
+    assert "Acme" not in str(table)
