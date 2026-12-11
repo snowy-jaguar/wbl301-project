@@ -33,15 +33,17 @@ This adapts the modular Python architecture proposed for SecFormatters. The comp
 
 ```mermaid
 flowchart LR
-    PDF[Assessment PDF] --> D[Docling extraction]
+    PDF[Assessment PDF] --> D[PyMuPDF table extraction]
     D --> M[Answer mapping and structured data]
     M --> R[Deterministic marking rules]
     R --> O[Assessor review output]
     O --> A[Assessor decision]
     R --> X[Uncertain answer flag]
     X --> A
-    DB[(Limited metadata and review status)] --- O
+    DB[(Review status - planned)] --- O
 ```
+
+The PDF structure inspector sits beside extraction as developer tooling. It isn't part of the assessor workflow.
 
 ## AI/ML Decision Record
 
