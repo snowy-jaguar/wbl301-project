@@ -35,7 +35,7 @@ async def extract_pdf(
             detail="No CE question answers found. Is this an IASME/Pervade answer report?",
         )
 
-    logger.info("Extracted %d answers from %s", len(answers), file.filename)
+    logger.info("Extracted %d answers from an uploaded PDF", len(answers))
     return {
         "answers": answers,
         "extracted": extraction.build_extraction(answers, report_date),
