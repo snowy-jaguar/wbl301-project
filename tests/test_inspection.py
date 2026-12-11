@@ -40,3 +40,13 @@ def test_describe_cell_keeps_question_id_but_redacts_the_rest():
     assert (
         inspection.describe_cell("15x Windows 11", False) == "<text: 14 chars, 1 line>"
     )
+
+
+def test_question_id_key_sorts_numerically():
+    ids = ["A2.10", "A10.1", "A2.9", "A2.4.1"]
+    assert sorted(ids, key=inspection.question_id_key) == [
+        "A2.4.1",
+        "A2.9",
+        "A2.10",
+        "A10.1",
+    ]
