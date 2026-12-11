@@ -1,5 +1,6 @@
 """Smoke tests for the batch inspection CLI."""
 
+import json
 import sys
 
 import pytest
@@ -22,6 +23,22 @@ def test_find_pdfs_expands_folders_recursively(tmp_path):
     ]
     with pytest.raises(FileNotFoundError):
         inspect_pdfs.find_pdfs([tmp_path / "missing"])
+
+
+def test_batch_writes_redacted_reports_and_summary(tmp_path, monkeypatch, answer_pdf):
+    pdfs = tmp_path / "pdfs"
+    pdfs.mkdir()
+    (pdfs / "Acme Ltd answers.pdf").write_bytes(answer_pdf)
+    (pdfs / "broken.pdf").write_bytes(b"not a pdf")
+    out = tmp_path / "out"
+
+    _run(monkeypatch, pdfs, "--out", out)
+
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["pdf_count"] == 1  # the broken PDF is skipped, not fatal
+    written = "".join(p.read_text() for p in out.iterdir())
+    assert "Example Widgets" not in written
+    assert "Acme" not in written  # filenames never reach the output
 
 
 def test_full_text_output_is_refused_inside_the_repo(monkeypatch, answer_pdf, tmp_path):
