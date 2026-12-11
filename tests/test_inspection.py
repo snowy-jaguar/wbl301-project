@@ -76,3 +76,29 @@ def test_inspect_pdf_redacts_answers_unless_asked(answer_pdf):
     assert "Example Widgets" in str(
         inspection.inspect_pdf(answer_pdf, include_text=True)
     )
+
+
+def _report(fingerprint, question_ids, columns, producer="IASME"):
+    return {
+        "fingerprint": fingerprint,
+        "page_count": 1,
+        "metadata": {"producer": producer},
+        "question_ids": question_ids,
+        "pages": [{"tables": [{"columns": columns}]}],
+    }
+
+
+def _batch():
+    return [
+        _report("aaa", ["A1.1", "A2.4"], 2),
+        _report("bbb", ["A1.1", "A2.4"], 2),
+        _report("ccc", ["A1.1"], 3, producer="Other"),
+        _report("ddd", [], 3),
+    ]
+
+
+def test_compare_reports_counts_layouts_and_producers():
+    summary = inspection.compare_reports(_batch())
+    assert summary["pdf_count"] == 4
+    assert summary["table_columns"] == {"2": 2, "3": 2}
+    assert summary["producers"] == {"? / IASME": 3, "? / Other": 1}
