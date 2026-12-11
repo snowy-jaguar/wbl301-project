@@ -11,6 +11,23 @@ Usage:
   uv run python -m scripts.inspect_pdfs a.pdf b.pdf --out ~/pdf-structure --include-text
 """
 
+from pathlib import Path
+
+
+def find_pdfs(paths: list[Path]) -> list[Path]:
+    """Expand folders (recursively) into the PDF files they contain."""
+    pdfs = []
+    for path in paths:
+        if path.is_dir():
+            pdfs.extend(
+                sorted(p for p in path.rglob("*") if p.suffix.lower() == ".pdf")
+            )
+        elif path.is_file():
+            pdfs.append(path)
+        else:
+            raise FileNotFoundError(f"{path} does not exist")
+    return pdfs
+
 
 def main() -> None:
     raise NotImplementedError
