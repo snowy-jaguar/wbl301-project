@@ -11,9 +11,12 @@ Usage:
   uv run python -m scripts.inspect_pdfs a.pdf b.pdf --out ~/pdf-structure --include-text
 """
 
+import argparse
 from pathlib import Path
 
 import msgspec
+
+from app.core.context import AppContext
 
 
 def find_pdfs(paths: list[Path]) -> list[Path]:
@@ -36,7 +39,23 @@ def write_json(path: Path, data: dict) -> None:
 
 
 def main() -> None:
-    raise NotImplementedError
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("paths", nargs="+", type=Path, help="PDF files or folders")
+    parser.add_argument(
+        "--out", type=Path, required=True, help="folder for JSON output"
+    )
+    parser.add_argument(
+        "--include-text",
+        action="store_true",
+        help="keep answers and metadata (local use only)",
+    )
+    args = parser.parse_args()
+
+    out = args.out.expanduser().resolve()
+    repo = AppContext().base_dir
+    if args.include_text and out.is_relative_to(repo):
+        parser.error(f"--include-text output must be outside the repository ({repo})")
+    out.mkdir(parents=True, exist_ok=True)
 
 
 if __name__ == "__main__":
