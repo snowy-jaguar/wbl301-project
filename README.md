@@ -9,6 +9,18 @@ assessors review client answers.
 | **Supervisor** | Ji-Jian Chin |
 | **Status** | In development: PDF extraction works; matching against marking standards is next |
 
+## Vision
+
+Assessors check each client's Cyber Essentials answers against internal
+marking standards. The answers arrive as IASME/Pervade PDF reports, which
+are awkward to process by hand, so the work is repetitive and hard to keep
+consistent.
+
+This tool extracts the answers from those PDFs, compares them with the
+marking standards using deterministic rules, and flags anything unclear for
+an assessor to review. Routine checks get faster, leaving assessors more
+time for the answers that need judgement.
+
 The tool supports the assessor and does not replace them. It never makes a
 certification decision.
 
