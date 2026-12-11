@@ -47,6 +47,7 @@ def answer_pdf() -> bytes:
 
 @pytest.fixture
 def client(tmp_path, monkeypatch) -> TestClient:
+    monkeypatch.setenv("APP_ENV", "development")
     monkeypatch.setenv("LOG_DIR", str(tmp_path / "logs"))
     with TestClient(create_app()) as test_client:
         yield test_client
