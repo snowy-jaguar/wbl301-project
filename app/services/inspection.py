@@ -7,6 +7,7 @@ question IDs (standard IASME labels such as ``A2.4``). Pass
 holds the PDFs.
 """
 
+from app.services.extraction import QUESTION_ID_RE
 
 # ── Redaction ──────────────────────────────────────────────────────────────
 
@@ -34,3 +35,15 @@ def summarise_metadata(metadata: dict | None, include_text: bool) -> dict[str, s
         else:
             summary[key] = str(value)
     return summary
+
+
+def describe_cell(text: str | None, include_text: bool) -> str:
+    """Describe a table cell, keeping a leading question ID visible."""
+    text = (text or "").strip()
+    if include_text:
+        return text
+    m = QUESTION_ID_RE.match(text + " ")
+    if not m:
+        return describe_text(text, False)
+    rest = describe_text(text[m.end() :], False)
+    return f"{m.group(1)} {rest}".strip()
