@@ -17,3 +17,17 @@ _As proposed in November 2026, before development started._
 | Automated decision support | No AI/ML technology selected | A stretch goal only, considered after the core workflow is complete. | Deferred |
 
 This adapts the modular Python architecture proposed for SecFormatters. The components remain separate so that the PDF extractor, answer mapping, matching rules, reviewer interface, and any future AI/ML experiment can be developed and evaluated independently.
+
+## Core Architecture
+
+```mermaid
+flowchart LR
+    PDF[Assessment PDF] --> D[Docling extraction]
+    D --> M[Answer mapping and structured data]
+    M --> R[Deterministic marking rules]
+    R --> O[Assessor review output]
+    O --> A[Assessor decision]
+    R --> X[Uncertain answer flag]
+    X --> A
+    DB[(Limited metadata and review status)] --- O
+```
