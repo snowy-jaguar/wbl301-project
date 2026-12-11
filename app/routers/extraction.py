@@ -6,6 +6,7 @@ import pymupdf
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.core.context import AppContext, get_context
+from app.routers.uploads import read_pdf_upload
 from app.services import extraction
 
 logger = logging.getLogger(__name__)
@@ -19,14 +20,7 @@ async def extract_pdf(
     context: AppContext = Depends(get_context),
 ) -> dict:
     """Return the raw answers and the structured fields from an uploaded PDF."""
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=422, detail="File must be a PDF")
-
-    content = await file.read()
-    if len(content) > context.max_upload_bytes:
-        raise HTTPException(
-            status_code=413, detail="PDF is larger than the upload limit"
-        )
+    content = await read_pdf_upload(file, context)
 
     try:
         answers, report_date = extraction.extract_answers(content)
