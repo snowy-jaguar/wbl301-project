@@ -10,7 +10,7 @@ This builds on my earlier WBL work. WBL103 looked at a broad security assessment
 
 The proposed focus is Cyber Essentials assessment processing. Assessors currently review client answers from IASME-generated PDF outputs, compare them against internal marking standards, and identify where feedback or remediation guidance is needed. These PDFs are awkward to process manually, so there is an opportunity to reduce repetitive work and improve consistency while keeping assessor judgement in control.
 
-I propose to build and evaluate an internal tool that extracts Cyber Essentials client answers from IASME-style PDFs, structures them into a usable format, and compares them against internal marking standards. Clear answers would be handled using deterministic matching rules. Unclear or unusual answers would be flagged for assessor review, with AI used only as a fallback to suggest an interpretation or explain why review is needed. The system would not approve clients or replace assessor judgement.
+I propose to build and evaluate an internal tool that extracts Cyber Essentials client answers from IASME-style PDFs, structures them into a usable format, and compares them against internal marking standards. Clear answers would be handled using deterministic matching rules. Unclear or unusual answers would be flagged for assessor review. The system would not approve clients or replace assessor judgement.
 
 **Aim:** To develop and evaluate a secure internal tool that improves Cyber Essentials assessment processing by extracting client answers, comparing them with marking standards, and flagging uncertain answers for assessor review.
 
@@ -20,7 +20,9 @@ I propose to build and evaluate an internal tool that extracts Cyber Essentials 
 2. Design a structured format for questions, answers, standards, confidence levels, and review outcomes.
 3. Build a PDF extraction and answer-structuring process.
 4. Implement rule-based matching against internal standards.
-5. Prototype AI-assisted review for answers normal logic cannot handle reliably.
+5. Produce assessor-facing review output that explains classifications and flags uncertain answers.
 6. Evaluate extraction accuracy, matching usefulness, time saving, assessor usefulness, and secure data handling.
+
+**Stretch goal:** AI-assisted review, built only if the core workflow is complete and data-handling approval is in place. It would act as a fallback in two places: reading a PDF when the deterministic extractor can't parse its layout, and interpreting vague answers to help choose the right type of feedback. Its suggestions would be advisory, and an assessor would review every one.
 
 The project scope excludes automatic certification decisions, full IASME portal integration, production rollout, and replacing assessor judgement. The main risks are client-data handling, unreliable PDF extraction, over-trusting AI output, and scope growth. These would be managed using anonymised or synthetic data where possible, validation against checked samples, advisory-only AI, and a clearly limited prototype.
