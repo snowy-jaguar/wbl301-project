@@ -17,7 +17,7 @@ from pathlib import Path
 import msgspec
 
 from app.core.context import AppContext
-from app.services.inspection import inspect_pdf
+from app.services.inspection import compare_reports, inspect_pdf
 
 
 def find_pdfs(paths: list[Path]) -> list[Path]:
@@ -68,6 +68,13 @@ def main() -> None:
         write_json(out / f"{report['fingerprint']}.json", report)
         reports.append(report)
         print(f"  {report['fingerprint']}  {len(report['question_ids']):>3} IDs  {pdf}")
+
+    summary = compare_reports(reports)
+    write_json(out / "summary.json", summary)
+    print(f"\nInspected {summary['pdf_count']} PDFs -> {out}")
+    print(f"  table widths (columns: tables): {summary['table_columns']}")
+    print(f"  PDFs missing common question IDs: {len(summary['missing_common_ids'])}")
+    print(f"  PDFs with no question IDs: {len(summary['no_question_ids'])}")
 
 
 if __name__ == "__main__":
