@@ -22,3 +22,5 @@ I propose to build and evaluate an internal tool that extracts Cyber Essentials 
 4. Implement rule-based matching against internal standards.
 5. Prototype AI-assisted review for answers normal logic cannot handle reliably.
 6. Evaluate extraction accuracy, matching usefulness, time saving, assessor usefulness, and secure data handling.
+
+The project scope excludes automatic certification decisions, full IASME portal integration, production rollout, and replacing assessor judgement. The main risks are client-data handling, unreliable PDF extraction, over-trusting AI output, and scope growth. These would be managed using anonymised or synthetic data where possible, validation against checked samples, advisory-only AI, and a clearly limited prototype.
