@@ -29,3 +29,14 @@ def test_summarise_metadata_redacts_identifying_fields():
         "title": "<text: 19 chars, 1 line>",
         "producer": "IASME portal",
     }
+
+
+def test_describe_cell_keeps_question_id_but_redacts_the_rest():
+    assert (
+        inspection.describe_cell("A2.4 End user devices", False)
+        == "A2.4 <text: 16 chars, 1 line>"
+    )
+    assert inspection.describe_cell("A2.4", False) == "A2.4"
+    assert (
+        inspection.describe_cell("15x Windows 11", False) == "<text: 14 chars, 1 line>"
+    )
