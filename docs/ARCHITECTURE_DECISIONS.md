@@ -53,3 +53,20 @@ listener on shutdown so no log lines are lost.
 - Colours are only used when the terminal supports them.
 - `logs/app.log.jsonl` keeps a structured copy of every log line. Treat it
   as sensitive if a message ever includes client data.
+
+## ADR-005: Redact PDF structure output by default (2026-12-11)
+
+**Context:** Improving extraction means studying real client PDFs, which
+contain client names and answers. The output needs to be safe to keep and
+to show in the report and demo video.
+
+**Decision:** The inspector replaces all text with a size description,
+except question IDs. Metadata that can name a client is redacted, files are
+identified by a content hash instead of their name, and the upload route
+never returns full text. Full text needs `--include-text` and an output
+folder outside the repository.
+
+**Consequences:**
+- Redacted output can be shared and committed.
+- Layout problems that depend on the wording of answers need a local
+  `--include-text` run on the machine holding the PDFs.
