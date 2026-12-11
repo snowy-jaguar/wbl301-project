@@ -47,3 +47,8 @@ def describe_cell(text: str | None, include_text: bool) -> str:
         return describe_text(text, False)
     rest = describe_text(text[m.end() :], False)
     return f"{m.group(1)} {rest}".strip()
+
+
+def question_id_key(question_id: str) -> tuple[int, ...]:
+    """Sort key so that A2.10 comes after A2.9."""
+    return tuple(int(part) for part in question_id[1:].split("."))
