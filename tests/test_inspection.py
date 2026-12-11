@@ -102,3 +102,10 @@ def test_compare_reports_counts_layouts_and_producers():
     assert summary["pdf_count"] == 4
     assert summary["table_columns"] == {"2": 2, "3": 2}
     assert summary["producers"] == {"? / IASME": 3, "? / Other": 1}
+
+
+def test_compare_reports_lists_missing_question_ids():
+    summary = inspection.compare_reports(_batch())
+    assert summary["question_id_frequency"] == {"A1.1": 3, "A2.4": 2}
+    assert summary["missing_common_ids"] == {"ccc": ["A2.4"], "ddd": ["A1.1", "A2.4"]}
+    assert summary["no_question_ids"] == ["ddd"]
