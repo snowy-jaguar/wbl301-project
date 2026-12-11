@@ -31,3 +31,31 @@ flowchart LR
     X --> A
     DB[(Limited metadata and review status)] --- O
 ```
+
+## AI/ML Decision Record
+
+### Decision
+
+The minimum deliverable will use deterministic rules and human assessor review. A learning algorithm or generative-AI interpretation component is not part of the core build. No model, provider, or external AI service has been selected.
+
+Docling may use layout, OCR, or table-recognition models to extract document structure. This is distinct from using AI to interpret answers or make assessment recommendations.
+
+### Rationale
+
+- The project can meet its aim through reliable extraction, structured data, rules-based matching, and clear human review.
+- A learning algorithm needs a sufficiently large, representative, and appropriately handled labelled dataset. Its availability has not been established.
+- Assessment answers can contain confidential client information, so any future AI processing needs an approved data-handling route before real data is used.
+- Separating the optional experiment protects the core delivery schedule and gives a clear deterministic baseline for evaluation.
+
+### Stretch-Goal Entry Criteria
+
+The AI/ML experiment can start only when the core workflow works end to end and all of the following are available:
+
+1. An approved dataset of anonymised or synthetic ambiguous-answer examples with assessor-reviewed expected outcomes.
+2. Agreement on the permitted processing location and whether an external service may receive any data.
+3. A written evaluation plan comparing the experiment with the deterministic baseline.
+4. A design that keeps outputs advisory, records the reason or confidence, and always requires assessor review.
+
+### Evaluation and Exit Criteria
+
+The experiment should be evaluated for usefulness, agreement with assessor decisions, false reassurance, processing time, and data-handling suitability. It will not be incorporated into the main workflow if it cannot meet the agreed privacy, reliability, explainability, or human-review requirements. Its findings can instead be documented as future work.
