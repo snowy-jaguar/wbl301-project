@@ -59,3 +59,10 @@ The AI/ML experiment can start only when the core workflow works end to end and 
 ### Evaluation and Exit Criteria
 
 The experiment should be evaluated for usefulness, agreement with assessor decisions, false reassurance, processing time, and data-handling suitability. It will not be incorporated into the main workflow if it cannot meet the agreed privacy, reliability, explainability, or human-review requirements. Its findings can instead be documented as future work.
+
+## Immediate Validation Work
+
+1. Test Docling on a small set of representative, manually checked PDF samples.
+2. Record extraction accuracy for question labels, answers, tables, and reading order.
+3. Build the deterministic matching baseline and assessor-facing review output.
+4. Confirm the data-handling constraints before making any decision on AI/ML tooling.
