@@ -24,6 +24,22 @@ time for the answers that need judgement.
 The tool supports the assessor and does not replace them. It never makes a
 certification decision.
 
+## How it works
+
+1. **Extract** *(working)*: read the answer tables from an uploaded report.
+2. **Structure** *(working)*: key each answer by its question ID, such as
+   `A2.4`. Break down device, network and cloud-service answers, and work out
+   how many devices need sampling.
+3. **Compare** *(next)*: check each answer against the marking standards
+   with deterministic rules.
+4. **Review** *(planned)*: show the assessor the results, explaining each
+   classification and flagging uncertain answers.
+
+AI is a stretch goal. If it's built, it will only be a fallback: reading
+PDFs the extractor can't parse, and suggesting how to interpret vague
+answers to help choose the right feedback. An assessor reviews every
+suggestion.
+
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/). uv installs Python 3.13 if needed.
