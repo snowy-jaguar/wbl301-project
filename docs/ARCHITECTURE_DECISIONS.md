@@ -70,3 +70,5 @@ folder outside the repository.
 - Redacted output can be shared and committed.
 - Layout problems that depend on the wording of answers need a local
   `--include-text` run on the machine holding the PDFs.
+- The inspector is developer tooling, not an assessor feature, so the
+  upload route is only registered when `APP_ENV=development`.

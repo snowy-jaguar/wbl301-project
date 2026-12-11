@@ -54,6 +54,7 @@ filenames only appear on the console. `--include-text` keeps the full text,
 and is refused if the output folder is inside this repository.
 
 `POST /inspection` returns the same redacted structure for one uploaded PDF.
+It's developer tooling, so it's only available when `APP_ENV=development`.
 
 ## Logging
 
