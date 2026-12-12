@@ -9,7 +9,7 @@ from fastapi import FastAPI
 
 from app.core.context import AppContext
 from app.core.logging_config import setup_logging
-from app.routers import extraction, health, inspection
+from app.routers import extraction, health, inspection, pages
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,7 @@ def create_app() -> FastAPI:
     )
     app.state.context = context
     app.include_router(health.router)
+    app.include_router(pages.router)
     app.include_router(extraction.router)
     if context.environment == "development":
         # Developer tooling for studying PDF layouts, not an assessor feature
